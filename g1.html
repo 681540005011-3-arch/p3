@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สัดส่วนลูกค้าตามแพลตฟอร์ม</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: 'Tahoma', sans-serif; /* ใช้ฟอนต์ที่ดูเป็นทางการและอ่านง่าย */
+            text-align: center;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        #chart-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chart-container">
+        <h1>สัดส่วนลูกค้าตามแพลตฟอร์ม</h1>
+        <p class="subtitle">ข้อมูลสรุปจากลูกค้าทั้งหมด 20 คน</p>
+        <div id="pie-chart-div"></div>
+    </div>
+
+    <script>
+        // 1. กำหนดข้อมูลตามโจทย์
+        const dataValues = [7, 5, 3, 3, 2]; // จำนวนลูกค้า (คน)
+        const labels = ['Shopee', 'Lazada', 'Facebook Shop', 'Amazon', 'JD Central']; // ชื่อแพลตฟอร์ม
+        // กำหนดสีตามภาพต้นฉบับให้ใกล้เคียงที่สุด
+        const colors = ['#295f9d', '#ff9933', '#cc3344', '#5ab0a0', '#44a05f'];
+
+        // 2. คำนวณเปอร์เซ็นต์สำหรับแสดงในตำนาน (Legend Text)
+        const totalCustomers = dataValues.reduce((a, b) => a + b, 0); // รวมทั้งหมด 20
+        const customLegendText = dataValues.map((value, index) => {
+            const percent = ((value / totalCustomers) * 100).toFixed(0);
+            return `${labels[index]} (${value} คน) — ${percent}%`;
+        });
+        
+        // 3. เตรียมข้อมูลสำหรับ Plotly.js
+        const data = [{
+            values: dataValues,
+            labels: labels,
+            type: 'pie',
+            hole: 0.4, // ทำให้เป็นแผนภูมิแบบ Donut เพื่อความสวยงาม
+            marker: {
+                colors: colors
+            },
+            textinfo: "percent", // แสดงเฉพาะเปอร์เซ็นต์บนชิ้นส่วน
+            hoverinfo: 'label+percent+value', // แสดงชื่อ, เปอร์เซ็นต์, และจำนวนลูกค้าเมื่อโต้ตอบ
+            pull: [0.05, 0, 0, 0, 0], // **ลูกเล่น: ดึงชิ้นส่วน Shopee ออกมาเล็กน้อย**
+            opacity: 0.9,
+            // **ลูกเล่น: แอนิเมชันตอนโหลด (Animation)** - Plotly.js มีแอนิเมชันเริ่มต้นให้อยู่แล้ว
+            automargin: true 
+        }];
+
+        // 4. ตั้งค่า Layout (การจัดวาง)
+        const layout = {
+            title: {
+                // ไม่ต้องแสดง Title ซ้ำในกราฟ เพราะมี H1 อยู่แล้ว
+                text: '', 
+            },
+            height: 500,
+            showlegend: true,
+            legend: {
+                orientation: "v", // จัดวางตำนานในแนวตั้ง
+                x: 0.9, // จัดวางตำนานไปทางขวาของกราฟ
+                y: 0.5,
+                bgcolor: '#ffffff',
+                bordercolor: '#ccc',
+                borderwidth: 1,
+                // กำหนดรูปแบบข้อความใน Legend ให้แสดงจำนวนลูกค้าและเปอร์เซ็นต์
+                traceorder: 'normal',
+                data: customLegendText.map((text, index) => ({
+                    name: text, // ใช้ข้อความที่ปรับแต่งแล้ว
+                    color: colors[index]
+                }))
+            },
+            margin: {
+                l: 20,
+                r: 180, // เพิ่มระยะขอบด้านขวาสำหรับ Legend
+                b: 20,
+                t: 20
+            }
+        };
+        
+        // 5. สร้างแผนภูมิวงกลม
+        Plotly.newPlot('pie-chart-div', data, layout, {
+            responsive: true, // ทำให้กราฟปรับขนาดตามหน้าจอ
+            displayModeBar: false // ซ่อนแถบเครื่องมือของ Plotly.js
+        });
+
+    </script>
+    
+</body>
+</html>
